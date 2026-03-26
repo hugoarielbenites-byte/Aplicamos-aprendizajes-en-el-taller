@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Encuesta en Vivo - Estadística Interactiva</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #f5f7fc 0%, #e9eef5 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Contenedor principal con grid adaptable */
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        /* Header y título */
+        .header {
+            text-align: center;
+            background: white;
+            padding: 20px 24px;
+            border-radius: 48px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #1e3c72, #2b4c8a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        .sub {
+            color: #4a627a;
+            font-weight: 500;
+        }
+        .live-badge {
+            display: inline-block;
+            background: #ff4d4d;
+            color: white;
+            border-radius: 40px;
+            padding: 4px 14px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-top: 10px;
+            box-shadow: 0 0 8px rgba(255,77,77,0.4);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.7; transform: scale(1);}
+            50% { opacity: 1; transform: scale(1.02);}
+            100% { opacity: 0.7; transform: scale(1);}
+        }
+
+        /* Panel dual: encuesta (derecha) y resultados (izquierda) */
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 28px;
+        }
+
+        /* Tarjeta de encuesta (simula celular / proyector) */
+        .poll-card {
+            background: white;
+            border-radius: 36px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+            overflow: hidden;
+            transition: transform 0.2s;
+            border: 1px solid rgba(0,0,0,0.08);
+        }
+        .poll-header {
+            background: #1e3c72;
+            color: white;
+            padding: 18px 24px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .poll-header i {
+            font-size: 1.8rem;
+        }
+        .poll-body {
+            padding: 24px;
+        }
+        .question {
+            margin-bottom: 28px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 20px;
+        }
+        .question h3 {
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            color: #0f2b4d;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .option-btn {
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #1e293b;
+            flex: 1 0 auto;
+            text-align: center;
+            min-width: 80px;
+        }
+        .option-btn:hover {
+            background: #e0e7ff;
+            border-color: #3b82f6;
+            transform: scale(0.97);
+        }
+        .option-btn:active {
+            transform: scale(0.95);
+        }
+        .vote-feedback {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #2c6e2c;
+            background: #e6f7e6;
+            padding: 6px 12px;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        /* Tarjeta de resultados (gráficos) */
+        .results-card {
+            background: white;
+            border-radius: 36px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.15);
+            overflow-y: auto;
+            max-height: 85vh;
+        }
+        .results-header {
+            background: #0f2b4d;
+            color: white;
+            padding: 18px 24px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            position: sticky;
+            top: 0;
+        }
+        .chart-container {
+            padding: 20px;
+        }
+        .chart-box {
+            margin-bottom: 32px;
+            border-bottom: 1px solid #eef2f8;
+            padding-bottom: 20px;
+        }
+        .chart-box h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #1e3c72;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        canvas {
+            max-height: 240px;
+            width: 100%;
+        }
+        .stats-summary {
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 28px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .badge-percent {
+            background: #1e3c72;
+            color: white;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-weight: bold;
+        }
+        .total-votes {
+            font-weight: bold;
+            background: #e9ecef;
+            padding: 8px 16px;
+            border-radius: 40px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        button.reset-btn {
+            background: #ef4444;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 12px 20px 20px auto;
+            display: block;
+            transition: 0.2s;
+        }
+        button.reset-btn:hover {
+            background: #dc2626;
+            transform: scale(0.96);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .two-columns {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            body {
+                padding: 12px;
+            }
+            .option-btn {
+                padding: 10px 14px;
+                font-size: 0.9rem;
+            }
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            color: #5b6e8c;
+            font-size: 0.8rem;
+        }
+        .qr-sim {
+            background: #f1f5f9;
+            padding: 8px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 12px;
+            color: #2c3e66;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <div class="header">
+        <h1>📊 ENCUESTA EN VIVO · AULA INTERACTIVA</h1>
+        <div class="sub">✨ Los estudiantes responden desde su celular → Resultados en tiempo real ✨</div>
+        <div class="live-badge">🔴 EN VIVO · DATOS ACTUALIZÁNDOSE</div>
+        <div class="qr-sim">
+            📱 Simulador interactivo: haz clic en las opciones como si fueran votos desde celulares.<br>
+            Cada voto actualiza gráficos y porcentajes al instante.
+        </div>
+    </div>
+
+    <div class="two-columns">
+        <!-- COLUMNA IZQUIERDA: INTERFAZ DE VOTACIÓN (simula encuesta móvil) -->
+        <div class="poll-card">
+            <div class="poll-header">
+                <span>📱</span> VOTA DESDE TU DISPOSITIVO
+            </div>
+            <div class="poll-body">
+                <!-- Pregunta 1: Edad -->
+                <div class="question">
+                    <h3>🎂 1. ¿Cuántos años tienes?</h3>
+                    <div class="options" id="edadOptions">
+                        <button class="option-btn" data-question="edad" data-value="11">11 años</button>
+                        <button class="option-btn" data-question="edad" data-value="12">12 años</button>
+                        <button class="option-btn" data-question="edad" data-value="13">13 años</button>
+                        <button class="option-btn" data-question="edad" data-value="14">14 años</button>
+                        <button class="option-btn" data-question="edad" data-value="otros">Otros</button>
+                    </div>
+                    <div id="feedbackEdad" class="vote-feedback" style="display: none;">✅ ¡Voto registrado!</div>
+                </div>
+
+                <!-- Pregunta 2: Deporte favorito -->
+                <div class="question">
+                    <h3>⚽ 2. ¿Cuál es tu deporte favorito?</h3>
+                    <div class="options" id="deporteOptions">
+                        <button class="option-btn" data-question="deporte" data-value="fútbol">⚽ Fútbol</button>
+                        <button class="option-btn" data-question="deporte" data-value="básquet">🏀 Básquet</button>
+                        <button class="option-btn" data-question="deporte" data-value="natación">🏊 Natación</button>
+                        <button class="option-btn" data-question="deporte" data-value="tenis">🎾 Tenis</button>
+                        <button class="option-btn" data-question="deporte" data-value="otro_deporte">Otro</button>
+                    </div>
+                    <div id="feedbackDeporte" class="vote-feedback" style="display: none;">✅ ¡Voto registrado!</div>
+                </div>
+
+                <!-- Pregunta 3: Inasistencias -->
+                <div class="question">
+                    <h3>📅 3. ¿Cuántas inasistencias tuviste el año pasado?</h3>
+                    <div class="options" id="inasistenciasOptions">
+                        <button class="option-btn" data-question="inasistencias" data-value="1">1 inasistencia</button>
+                        <button class="option-btn" data-question="inasistencias" data-value="2">2 inasistencias</button>
+                        <button class="option-btn" data-question="inasistencias" data-value="3">3 inasistencias</button>
+                        <button class="option-btn" data-question="inasistencias" data-value="4">4 inasistencias</button>
+                        <button class="option-btn" data-question="inasistencias" data-value="5_mas">5 o más</button>
+                    </div>
+                    <div id="feedbackInasistencias" class="vote-feedback" style="display: none;">✅ ¡Voto registrado!</div>
+                </div>
+                <div class="total-votes" id="totalVotesDisplay">
+                    🧑‍🎓 Total de votos emitidos: 0
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: GRÁFICOS DINÁMICOS -->
+        <div class="results-card">
+            <div class="results-header">
+                📈 RESULTADOS EN TIEMPO REAL · GRÁFICOS DE BARRAS Y PORCENTAJES
+            </div>
+            <div class="chart-container">
+                <!-- Gráfico Edad -->
+                <div class="chart-box">
+                    <h3>📊 Edad de los estudiantes</h3>
+                    <canvas id="chartEdad" width="400" height="200" style="max-width:100%; height:auto;"></canvas>
+                    <div class="stats-summary" id="statsEdad"></div>
+                </div>
+
+                <!-- Gráfico Deporte -->
+                <div class="chart-box">
+                    <h3>🏆 Deporte favorito</h3>
+                    <canvas id="chartDeporte" width="400" height="200" style="max-width:100%; height:auto;"></canvas>
+                    <div class="stats-summary" id="statsDeporte"></div>
+                </div>
+
+                <!-- Gráfico Inasistencias -->
+                <div class="chart-box">
+                    <h3>⚠️ Inasistencias año pasado</h3>
+                    <canvas id="chartInasistencias" width="400" height="200" style="max-width:100%; height:auto;"></canvas>
+                    <div class="stats-summary" id="statsInasistencias"></div>
+                </div>
+                <button class="reset-btn" id="resetAllBtn">🔄 Reiniciar todas las votaciones</button>
+            </div>
+        </div>
+    </div>
+    <div class="footer-note">
+        💡 Experiencia interactiva: cada clic representa un voto desde el celular del estudiante. Los gráficos de barras y porcentajes se actualizan en tiempo real. Ideal para proyectar en clase.
+    </div>
+</div>
+
+<script>
+    // ------------------- ESTRUCTURA DE DATOS -------------------
+    // Estado inicial de respuestas
+    let votes = {
+        edad: {
+            "11": 0,
+            "12": 0,
+            "13": 0,
+            "14": 0,
+            "otros": 0
+        },
+        deporte: {
+            "fútbol": 0,
+            "básquet": 0,
+            "natación": 0,
+            "tenis": 0,
+            "otro_deporte": 0
+        },
+        inasistencias: {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5_mas": 0
+        }
+    };
+
+    // Variables para los gráficos Chart.js
+    let chartEdad, chartDeporte, chartInasistencias;
+
+    // Función para actualizar total de votos (suma de todas las preguntas, pero mostramos total de respuestas individuales)
+    function computeTotalVotes() {
+        let total = 0;
+        for (let key in votes.edad) total += votes.edad[key];
+        // Para mostrar también relevancia, podemos sumar cada categoría, pero lo hacemos independiente.
+        return total;
+    }
+
+    function updateTotalVotesDisplay() {
+        const total = computeTotalVotes();
+        document.getElementById("totalVotesDisplay").innerHTML = `🧑‍🎓 Total de votos emitidos: ${total}`;
+    }
+
+    // Calcular porcentajes y mostrar resumen debajo de cada gráfico
+    function updateSummaryStats(category, dataMap, labels, elementId) {
+        let total = 0;
+        for (let val of Object.values(dataMap)) total += val;
+        if (total === 0) {
+            document.getElementById(elementId).innerHTML = `<span>📌 Sin votos aún. ¡Anima a tus compañeros a votar!</span>`;
+            return;
+        }
+        let html = '';
+        for (let i = 0; i < labels.length; i++) {
+            let key = Object.keys(dataMap)[i];
+            let count = dataMap[key];
+            let percent = ((count / total) * 100).toFixed(1);
+            html += `<span><strong>${labels[i]}</strong>: ${count} voto(s) · ${percent}%</span>`;
+        }
+        document.getElementById(elementId).innerHTML = html;
+    }
+
+    // Actualizar TODOS los gráficos y estadísticas
+    function refreshAllCharts() {
+        // --- Datos para gráfico de edades ---
+        const edadLabels = ["11 años", "12 años", "13 años", "14 años", "Otros"];
+        const edadData = [
+            votes.edad["11"],
+            votes.edad["12"],
+            votes.edad["13"],
+            votes.edad["14"],
+            votes.edad["otros"]
+        ];
+        chartEdad.data.datasets[0].data = edadData;
+        chartEdad.update();
+        updateSummaryStats("edad", votes.edad, edadLabels, "statsEdad");
+
+        // --- Datos para deportes ---
+        const deporteLabels = ["⚽ Fútbol", "🏀 Básquet", "🏊 Natación", "🎾 Tenis", "Otro"];
+        const deporteData = [
+            votes.deporte["fútbol"],
+            votes.deporte["básquet"],
+            votes.deporte["natación"],
+            votes.deporte["tenis"],
+            votes.deporte["otro_deporte"]
+        ];
+        chartDeporte.data.datasets[0].data = deporteData;
+        chartDeporte.update();
+        updateSummaryStats("deporte", votes.deporte, deporteLabels, "statsDeporte");
+
+        // --- Datos para inasistencias ---
+        const inasistLabels = ["1 inasistencia", "2 inasistencias", "3 inasistencias", "4 inasistencias", "5 o más"];
+        const inasistData = [
+            votes.inasistencias["1"],
+            votes.inasistencias["2"],
+            votes.inasistencias["3"],
+            votes.inasistencias["4"],
+            votes.inasistencias["5_mas"]
+        ];
+        chartInasistencias.data.datasets[0].data = inasistData;
+        chartInasistencias.update();
+        updateSummaryStats("inasistencias", votes.inasistencias, inasistLabels, "statsInasistencias");
+        
+        updateTotalVotesDisplay();
+    }
+
+    // Registrar voto con feedback visual
+    function registerVote(questionType, value) {
+        if (votes[questionType] && votes[questionType][value] !== undefined) {
+            votes[questionType][value]++;
+            refreshAllCharts();
+            return true;
+        }
+        return false;
+    }
+
+    // Mostrar feedback temporal (aparece y desaparece)
+    function showTemporalFeedback(feedbackId) {
+        const feedbackDiv = document.getElementById(feedbackId);
+        if (!feedbackDiv) return;
+        feedbackDiv.style.display = "inline-block";
+        feedbackDiv.style.opacity = "1";
+        setTimeout(() => {
+            feedbackDiv.style.opacity = "0";
+            setTimeout(() => {
+                feedbackDiv.style.display = "none";
+                feedbackDiv.style.opacity = "1";
+            }, 300);
+        }, 1200);
+    }
+
+    // Reiniciar todos los datos
+    function resetAllData() {
+        votes = {
+            edad: { "11": 0, "12": 0, "13": 0, "14": 0, "otros": 0 },
+            deporte: { "fútbol": 0, "básquet": 0, "natación": 0, "tenis": 0, "otro_deporte": 0 },
+            inasistencias: { "1": 0, "2": 0, "3": 0, "4": 0, "5_mas": 0 }
+        };
+        refreshAllCharts();
+        // Opcional: feedback global
+        const totalDiv = document.getElementById("totalVotesDisplay");
+        if(totalDiv) totalDiv.style.animation = "none";
+        setTimeout(() => { if(totalDiv) totalDiv.style.animation = ""; }, 10);
+    }
+
+    // Configurar eventos para todos los botones de votación
+    function setupEventListeners() {
+        // Botones de edad
+        document.querySelectorAll('#edadOptions .option-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const value = btn.getAttribute('data-value');
+                if (registerVote('edad', value)) {
+                    showTemporalFeedback('feedbackEdad');
+                }
+            });
+        });
+        // Botones de deporte
+        document.querySelectorAll('#deporteOptions .option-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const value = btn.getAttribute('data-value');
+                if (registerVote('deporte', value)) {
+                    showTemporalFeedback('feedbackDeporte');
+                }
+            });
+        });
+        // Botones de inasistencias
+        document.querySelectorAll('#inasistenciasOptions .option-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const value = btn.getAttribute('data-value');
+                if (registerVote('inasistencias', value)) {
+                    showTemporalFeedback('feedbackInasistencias');
+                }
+            });
+        });
+        // Botón reset
+        const resetBtn = document.getElementById('resetAllBtn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                resetAllData();
+                // Mostrar feedback extra (opcional)
+                const feedbacks = ['feedbackEdad', 'feedbackDeporte', 'feedbackInasistencias'];
+                feedbacks.forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) { el.style.display = 'none'; el.style.opacity = '1'; }
+                });
+            });
+        }
+    }
+
+    // Inicializar gráficos con Chart.js
+    function initCharts() {
+        const ctxEdad = document.getElementById('chartEdad').getContext('2d');
+        const ctxDeporte = document.getElementById('chartDeporte').getContext('2d');
+        const ctxInasistencias = document.getElementById('chartInasistencias').getContext('2d');
+
+        // Configuración base para gráficos de barras
+        const baseOptions = {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'top', labels: { font: { size: 11 } } },
+                tooltip: { callbacks: { label: (ctx) => `${ctx.raw} votos (${((ctx.raw / (ctx.dataset.data.reduce((a,b)=>a+b,0)||1))*100).toFixed(1)}%)` } }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, title: { display: true, text: 'Cantidad de votos' } },
+                x: { ticks: { autoSkip: false, maxRotation: 25, minRotation: 20 }, title: { display: true, text: 'Categorías' } }
+            }
+        };
+
+        chartEdad = new Chart(ctxEdad, {
+            type: 'bar',
+            data: { labels: ["11 años", "12 años", "13 años", "14 años", "Otros"], datasets: [{ label: 'Votos', data: [0,0,0,0,0], backgroundColor: '#3b82f6', borderRadius: 8, borderSkipped: false }] },
+            options: baseOptions
+        });
+        chartDeporte = new Chart(ctxDeporte, {
+            type: 'bar',
+            data: { labels: ["⚽ Fútbol", "🏀 Básquet", "🏊 Natación", "🎾 Tenis", "Otro"], datasets: [{ label: 'Votos', data: [0,0,0,0,0], backgroundColor: '#10b981', borderRadius: 8 }] },
+            options: baseOptions
+        });
+        chartInasistencias = new Chart(ctxInasistencias, {
+            type: 'bar',
+            data: { labels: ["1 inasist.", "2 inasist.", "3 inasist.", "4 inasist.", "5 o más"], datasets: [{ label: 'Votos', data: [0,0,0,0,0], backgroundColor: '#f59e0b', borderRadius: 8 }] },
+            options: baseOptions
+        });
+    }
+
+    // Cargar algunos datos de ejemplo para mostrar dinamismo inicial (opcional, pero muestra que funciona)
+    function loadDemoVotes() {
+        // Pequeños datos demo para que los gráficos no estén vacíos al inicio y parezca una clase real
+        votes.edad["12"] = 5;
+        votes.edad["13"] = 4;
+        votes.edad["14"] = 3;
+        votes.edad["11"] = 2;
+        votes.deporte["fútbol"] = 7;
+        votes.deporte["básquet"] = 4;
+        votes.deporte["natación"] = 2;
+        votes.deporte["tenis"] = 3;
+        votes.inasistencias["1"] = 4;
+        votes.inasistencias["2"] = 3;
+        votes.inasistencias["3"] = 5;
+        votes.inasistencias["4"] = 2;
+        votes.inasistencias["5_mas"] = 1;
+        refreshAllCharts();
+    }
+
+    // Inicializar todo cuando el DOM esté listo
+    document.addEventListener('DOMContentLoaded', () => {
+        initCharts();
+        setupEventListeners();
+        // Comentar loadDemoVotes si se desea empezar desde cero, pero es útil para ver visuales atractivos
+        // Para que la clase comience con datos de ejemplo y los alumnos se motiven a seguir votando:
+        loadDemoVotes();  // Muestra datos iniciales con tendencia realista (se pueden eliminar si se quiere empezar vacío)
+        // Pero se puede resetear fácil con botón.
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Estación 2: Deportes - Aprendé con Fórmulas | Simulador Interactivo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #f0f4fa 0%, #e6edf4 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0b3b4f, #1a5d6f);
+            border-radius: 32px;
+            padding: 24px 32px;
+            margin-bottom: 28px;
+            color: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        .badge {
+            background: #ffb347;
+            color: #1a2f3a;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 12px;
+        }
+
+        /* Grid principal */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 0.9fr;
+            gap: 28px;
+        }
+
+        /* Tarjeta de tabla interactiva */
+        .card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .card-header {
+            background: #f8fafc;
+            padding: 20px 24px;
+            border-bottom: 3px solid #1a5d6f;
+        }
+        .card-header h2 {
+            color: #0b3b4f;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-content {
+            padding: 24px;
+        }
+
+        /* Tabla estilizada - vacía para completar */
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .stats-table th, .stats-table td {
+            border: 1px solid #e2e8f0;
+            padding: 14px 10px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .stats-table th {
+            background: #1e4a5f;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .stats-table td {
+            background: white;
+            transition: all 0.2s;
+        }
+        .empty-cell {
+            background: #fefce8;
+            cursor: pointer;
+            position: relative;
+            font-weight: 500;
+            color: #4a627a;
+        }
+        .empty-cell:hover {
+            background: #fef3c7;
+            transform: scale(1.01);
+            box-shadow: inset 0 0 0 2px #ffb347;
+        }
+        .filled-cell {
+            background: #e6f7e6;
+            color: #1e6f3f;
+            font-weight: 600;
+        }
+        .total-row {
+            background: #f1f5f9;
+            font-weight: bold;
+        }
+        .total-row td {
+            background: #f8fafc;
+        }
+        .clickable {
+            cursor: pointer;
+        }
+        
+        /* Modal de fórmulas */
+        .formula-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            max-width: 500px;
+            width: 90%;
+            padding: 0;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            animation: modalFade 0.2s ease;
+        }
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-header {
+            background: #1a5d6f;
+            color: white;
+            padding: 18px 24px;
+            border-radius: 32px 32px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h3 {
+            font-size: 1.2rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .modal-body {
+            padding: 24px;
+        }
+        .formula-option {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .formula-option:hover {
+            background: #e6f0fa;
+            border-color: #1a5d6f;
+            transform: translateX(5px);
+        }
+        .formula-name {
+            font-weight: bold;
+            color: #1a5d6f;
+            font-family: monospace;
+            font-size: 1rem;
+            margin-bottom: 6px;
+        }
+        .formula-desc {
+            font-size: 0.85rem;
+            color: #4b5563;
+            line-height: 1.4;
+        }
+        .formula-result {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #0f6e3f;
+            font-weight: 500;
+        }
+
+        /* Panel de fórmulas aplicadas */
+        .formulas-panel {
+            background: #fef9e6;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #ffb347;
+        }
+        .formulas-panel h3 {
+            color: #b45309;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .formula-log {
+            font-size: 0.85rem;
+            color: #2c3e2f;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ffe0a3;
+        }
+        .formula-log strong {
+            color: #1a5d6f;
+            font-family: monospace;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #1a5d6f;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0f4a5a;
+            transform: scale(0.97);
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 20px;
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        @media (max-width: 850px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-table th, .stats-table td {
+                padding: 10px 6px;
+                font-size: 0.75rem;
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 32px;
+            color: #5b6e8c;
+            font-size: 0.8rem;
+        }
+        .progress-info {
+            background: #eef2ff;
+            border-radius: 20px;
+            padding: 16px;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🏀 Estación 2: Situación B – Deportes Favoritos</h1>
+        <p>📊 <strong>Completá la tabla de frecuencias</strong> · Hacé clic en cada casilla vacía, elegí la fórmula correcta y aprendé cómo se calcula.</p>
+        <div class="badge">🎯 APRENDIZAJE ACTIVO: Seleccioná fórmulas → Completá la tabla → Respondé las preguntas</div>
+    </div>
+
+    <div class="main-grid">
+        <!-- Columna izquierda: Tabla interactiva -->
+        <div class="card">
+            <div class="card-header">
+                <h2>📋 Tabla de Distribución de Frecuencias</h2>
+            </div>
+            <div class="card-content">
+                <table class="stats-table" id="tablaFrecuencias">
+                    <thead>
+                        <tr><th>Deporte</th><th>Frecuencia Absoluta (f)</th><th>Frecuencia Relativa (h)</th><th>Frecuencia Relativa Porcentual (h%)</th></tr>
+                    </thead>
+                    <tbody id="tablaBody">
+                        <!-- Fila Fútbol -->
+                        <tr><td style="font-weight:600;">⚽ Fútbol</td>
+                            <td id="celda_futbol_abs" class="filled-cell">25</td>
+                            <td id="celda_futbol_rel" class="empty-cell" data-categoria="futbol_rel" data-tipo="relativa">⬅️ Haz clic para aplicar fórmula</td>
+                            <td id="celda_futbol_pct" class="empty-cell" data-categoria="futbol_pct" data-tipo="porcentaje">⬅️ Haz clic</td>
+                        </tr>
+                        <!-- Fila Básquet -->
+                        <tr><td style="font-weight:600;">🏀 Básquet</td>
+                            <td id="celda_basquet_abs" class="empty-cell" data-categoria="basquet_abs" data-tipo="absoluta">⬅️ Haz clic</td>
+                            <td id="celda_basquet_rel" class="empty-cell" data-categoria="basquet_rel" data-tipo="relativa">⬅️ Haz clic</td>
+                            <td id="celda_basquet_pct" class="empty-cell" data-categoria="basquet_pct" data-tipo="porcentaje">⬅️ Haz clic</td>
+                        </tr>
+                        <!-- Fila Natación -->
+                        <tr><td style="font-weight:600;">🏊 Natación</td>
+                            <td id="celda_natacion_abs" class="empty-cell" data-categoria="natacion_abs" data-tipo="absoluta">⬅️ Haz clic</td>
+                            <td id="celda_natacion_rel" class="filled-cell">0.10</td>
+                            <td id="celda_natacion_pct" class="empty-cell" data-categoria="natacion_pct" data-tipo="porcentaje">⬅️ Haz clic</td>
+                        </tr>
+                        <!-- Fila Tenis -->
+                        <tr><td style="font-weight:600;">🎾 Tenis</td>
+                            <td id="celda_tenis_abs" class="filled-cell">12</td>
+                            <td id="celda_tenis_rel" class="empty-cell" data-categoria="tenis_rel" data-tipo="relativa">⬅️ Haz clic</td>
+                            <td id="celda_tenis_pct" class="empty-cell" data-categoria="tenis_pct" data-tipo="porcentaje">⬅️ Haz clic</td>
+                        </tr>
+                        <tr class="total-row"><td><strong>TOTAL</strong></td>
+                            <td id="celda_total_abs" class="filled-cell">60</td>
+                            <td id="celda_total_rel" class="filled-cell">1.00</td>
+                            <td id="celda_total_pct" class="filled-cell">100%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="btn-group">
+                    <button class="btn btn-secondary" id="reiniciarTablaBtn">🔄 Reiniciar tabla (vaciar todo)</button>
+                    <button class="btn btn-primary" id="validarTodoBtn">✅ Validar respuestas finales</button>
+                </div>
+                <div id="mensajeValidacion" class="progress-info" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Columna derecha: Panel de fórmulas aplicadas + preguntas -->
+        <div>
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header">
+                    <h2>📐 Fórmulas aplicadas</h2>
+                </div>
+                <div class="card-content">
+                    <div class="formulas-panel" id="panelFormulas">
+                        <h3>📝 Registro de fórmulas utilizadas:</h3>
+                        <div id="logFormulas">
+                            <div style="color: #8b9eb0;">Todavía no seleccionaste ninguna fórmula. Hacé clic en las celdas vacías (⬅️ Haz clic) para elegir cómo calcularlas.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>🎯 Respondé las preguntas</h2>
+                </div>
+                <div class="card-content">
+                    <div style="margin-bottom: 20px;">
+                        <label style="font-weight: bold;">🏀 1. ¿Cuántas personas prefieren básquet?</label>
+                        <input type="number" id="respuestaBasquet" placeholder="Escribe el número" style="width: 100%; padding: 12px; margin-top: 8px; border-radius: 28px; border: 2px solid #cbd5e1; font-size: 1rem;">
+                        <div id="feedbackBasquet" style="margin-top: 5px; font-size: 0.85rem;"></div>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="font-weight: bold;">📊 2. ¿Qué porcentaje NO prefiere fútbol?</label>
+                        <input type="number" id="respuestaNoFutbol" placeholder="Ej: 58.3" step="any" style="width: 100%; padding: 12px; margin-top: 8px; border-radius: 28px; border: 2px solid #cbd5e1; font-size: 1rem;">
+                        <div id="feedbackNoFutbol" style="margin-top: 5px; font-size: 0.85rem;"></div>
+                    </div>
+                    <div id="resultadoGlobal" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        💡 <strong>Metodología activa:</strong> Cada celda vacía tiene una fórmula. Al hacer clic, aparecen opciones con su explicación. Elegí la correcta y la celda se completará automáticamente. ¡Aprendé haciendo!
+    </footer>
+</div>
+
+<!-- Modal de fórmulas -->
+<div id="formulaModal" class="formula-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Elegí la fórmula correcta</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Opciones de fórmulas dinámicas -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // Estado de la tabla: valores actuales
+    let valores = {
+        futbol_abs: 25,
+        futbol_rel: null,
+        futbol_pct: null,
+        basquet_abs: null,
+        basquet_rel: null,
+        basquet_pct: null,
+        natacion_abs: null,
+        natacion_pct: null,
+        tenis_rel: null,
+        tenis_pct: null
+    };
+    
+    const total = 60;
+    const natacion_h = 0.10;
+    
+    // Registro de fórmulas aplicadas
+    let formulasLog = [];
+    
+    // Referencias a celdas DOM
+    const celdas = {
+        futbol_rel: document.getElementById('celda_futbol_rel'),
+        futbol_pct: document.getElementById('celda_futbol_pct'),
+        basquet_abs: document.getElementById('celda_basquet_abs'),
+        basquet_rel: document.getElementById('celda_basquet_rel'),
+        basquet_pct: document.getElementById('celda_basquet_pct'),
+        natacion_abs: document.getElementById('celda_natacion_abs'),
+        natacion_pct: document.getElementById('celda_natacion_pct'),
+        tenis_rel: document.getElementById('celda_tenis_rel'),
+        tenis_pct: document.getElementById('celda_tenis_pct')
+    };
+    
+    // Función para actualizar visualmente todas las celdas
+    function actualizarVista() {
+        if (valores.futbol_rel !== null) celdas.futbol_rel.innerHTML = valores.futbol_rel.toFixed(3);
+        if (valores.futbol_pct !== null) celdas.futbol_pct.innerHTML = valores.futbol_pct.toFixed(1) + "%";
+        
+        if (valores.basquet_abs !== null) celdas.basquet_abs.innerHTML = valores.basquet_abs;
+        if (valores.basquet_rel !== null) celdas.basquet_rel.innerHTML = valores.basquet_rel.toFixed(3);
+        if (valores.basquet_pct !== null) celdas.basquet_pct.innerHTML = valores.basquet_pct.toFixed(1) + "%";
+        
+        if (valores.natacion_abs !== null) celdas.natacion_abs.innerHTML = valores.natacion_abs;
+        if (valores.natacion_pct !== null) celdas.natacion_pct.innerHTML = valores.natacion_pct.toFixed(1) + "%";
+        
+        if (valores.tenis_rel !== null) celdas.tenis_rel.innerHTML = valores.tenis_rel.toFixed(3);
+        if (valores.tenis_pct !== null) celdas.tenis_pct.innerHTML = valores.tenis_pct.toFixed(1) + "%";
+        
+        // Cambiar estilo a filled-cell si están completos
+        for (let key in celdas) {
+            if (celdas[key] && (valores[key.replace('celda_','')] !== null && valores[key.replace('celda_','')] !== undefined)) {
+                celdas[key].classList.add('filled-cell');
+                celdas[key].classList.remove('empty-cell');
+            } else if (celdas[key] && key !== 'natacion_abs') {
+                celdas[key].classList.add('empty-cell');
+                celdas[key].classList.remove('filled-cell');
+            }
+        }
+        
+        actualizarLogVisual();
+    }
+    
+    function agregarFormulaLog(celdaNombre, formulaExplicacion, valorObtenido) {
+        const entrada = `${celdaNombre}: ${formulaExplicacion} → ${valorObtenido}`;
+        formulasLog.unshift(entrada);
+        if (formulasLog.length > 5) formulasLog.pop();
+        actualizarLogVisual();
+    }
+    
+    function actualizarLogVisual() {
+        const logDiv = document.getElementById('logFormulas');
+        if (formulasLog.length === 0) {
+            logDiv.innerHTML = '<div style="color: #8b9eb0;">Todavía no seleccionaste ninguna fórmula. Hacé clic en las celdas vacías (⬅️ Haz clic) para elegir cómo calcularlas.</div>';
+            return;
+        }
+        let html = '';
+        formulasLog.forEach(log => {
+            html += `<div class="formula-log">📌 ${log}</div>`;
+        });
+        logDiv.innerHTML = html;
+    }
+    
+    // Modal dinámico
+    let currentCallback = null;
+    function mostrarModal(opciones, titulo, callback) {
+        const modal = document.getElementById('formulaModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+        modalTitle.innerText = titulo;
+        modalBody.innerHTML = '';
+        opciones.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'formula-option';
+            div.innerHTML = `
+                <div class="formula-name">${opt.nombre}</div>
+                <div class="formula-desc">${opt.descripcion}</div>
+                <div class="formula-result">🔢 Resultado esperado: ${opt.resultadoPreview !== undefined ? opt.resultadoPreview : 'se calculará automáticamente'}</div>
+            `;
+            div.onclick = () => {
+                callback(opt);
+                cerrarModal();
+            };
+            modalBody.appendChild(div);
+        });
+        modal.style.display = 'flex';
+        currentCallback = callback;
+    }
+    
+    function cerrarModal() {
+        document.getElementById('formulaModal').style.display = 'none';
+        currentCallback = null;
+    }
+    
+    // Configurar eventos de clic en celdas vacías
+    function configurarEventosCeldas() {
+        // Fútbol relativa
+        celdas.futbol_rel.onclick = () => {
+            if (valores.futbol_rel !== null) return;
+            mostrarOpcionesRelativa('fútbol', 'futbol_rel', 'futbol_abs');
+        };
+        celdas.futbol_pct.onclick = () => {
+            if (valores.futbol_pct !== null) return;
+            mostrarOpcionesPorcentaje('fútbol', 'futbol_pct', 'futbol_abs');
+        };
+        // Básquet absoluta
+        celdas.basquet_abs.onclick = () => {
+            if (valores.basquet_abs !== null) return;
+            mostrarOpcionesBasquetAbs();
+        };
+        celdas.basquet_rel.onclick = () => {
+            if (valores.basquet_rel !== null) return;
+            if (valores.basquet_abs === null) alert('⚠️ Primero completá la frecuencia absoluta de Básquet.');
+            else mostrarOpcionesRelativa('básquet', 'basquet_rel', 'basquet_abs');
+        };
+        celdas.basquet_pct.onclick = () => {
+            if (valores.basquet_pct !== null) return;
+            if (valores.basquet_abs === null) alert('⚠️ Primero completá la frecuencia absoluta de Básquet.');
+            else mostrarOpcionesPorcentaje('básquet', 'basquet_pct', 'basquet_abs');
+        };
+        // Natación absoluta
+        celdas.natacion_abs.onclick = () => {
+            if (valores.natacion_abs !== null) return;
+            mostrarOpcionesNatacionAbs();
+        };
+        celdas.natacion_pct.onclick = () => {
+            if (valores.natacion_pct !== null) return;
+            if (valores.natacion_abs === null) alert('⚠️ Primero completá la frecuencia absoluta de Natación.');
+            else mostrarOpcionesPorcentaje('natación', 'natacion_pct', 'natacion_abs');
+        };
+        // Tenis relativa y porcentaje
+        celdas.tenis_rel.onclick = () => {
+            if (valores.tenis_rel !== null) return;
+            mostrarOpcionesRelativa('tenis', 'tenis_rel', 'tenis_abs');
+        };
+        celdas.tenis_pct.onclick = () => {
+            if (valores.tenis_pct !== null) return;
+            if (valores.tenis_rel === null) alert('⚠️ Primero completá la frecuencia relativa de Tenis.');
+            else {
+                let pct = valores.tenis_rel * 100;
+                valores.tenis_pct = pct;
+                agregarFormulaLog('Tenis %', 'h% = h × 100 → ' + valores.tenis_rel.toFixed(3) + ' × 100', pct.toFixed(1) + '%');
+                actualizarVista();
+            }
+        };
+    }
+    
+    function mostrarOpcionesRelativa(nombreDeporte, destinoVar, fuenteAbs) {
+        let absVal = valores[fuenteAbs];
+        if (absVal === null) { alert(`Completá primero la frecuencia absoluta de ${nombreDeporte}.`); return; }
+        const opciones = [{
+            nombre: `h = f / Total`,
+            descripcion: `La frecuencia relativa se obtiene dividiendo la frecuencia absoluta (${absVal}) entre el total de datos (${total}).`,
+            resultadoPreview: (absVal / total).toFixed(3)
+        }];
+        mostrarModal(opciones, `Calcular frecuencia relativa de ${nombreDeporte}`, (opt) => {
+            let resultado = absVal / total;
+            valores[destinoVar] = resultado;
+            agregarFormulaLog(`${nombreDeporte.toUpperCase()} h`, `${absVal} / ${total} = ${resultado.toFixed(4)}`, resultado.toFixed(3));
+            actualizarVista();
+            // Si además ya tiene porcentaje calcular automáticamente?
+            if (destinoVar === 'futbol_rel' && valores.futbol_pct === null) {
+                valores.futbol_pct = resultado * 100;
+                agregarFormulaLog('Fútbol %', 'h% = h × 100', (resultado*100).toFixed(1)+'%');
+                actualizarVista();
+            }
+            if (destinoVar === 'tenis_rel' && valores.tenis_pct === null) {
+                valores.tenis_pct = resultado * 100;
+                agregarFormulaLog('Tenis %', 'h% = h × 100', (resultado*100).toFixed(1)+'%');
+                actualizarVista();
+            }
+        });
+    }
+    
+    function mostrarOpcionesPorcentaje(nombreDeporte, destinoVar, fuenteAbsORel) {
+        let valorBase = valores[fuenteAbsORel];
+        if (valorBase === null) { alert(`Completá el valor necesario primero.`); return; }
+        let esAbsoluta = (fuenteAbsORel.includes('abs'));
+        let opciones = [];
+        if (esAbsoluta) {
+            opciones.push({ nombre: `h% = (f / Total) × 100`, descripcion: `Primero calcular frecuencia relativa: ${valorBase} / ${total} = ${(valorBase/total).toFixed(3)} luego ×100`, resultadoPreview: ((valorBase/total)*100).toFixed(1)+'%' });
+        } else {
+            opciones.push({ nombre: `h% = h × 100`, descripcion: `Multiplicar la frecuencia relativa (${valorBase.toFixed(3)}) por 100.`, resultadoPreview: (valorBase*100).toFixed(1)+'%' });
+        }
+        mostrarModal(opciones, `Calcular porcentaje de ${nombreDeporte}`, (opt) => {
+            let pct = esAbsoluta ? (valorBase / total) * 100 : valorBase * 100;
+            valores[destinoVar] = pct;
+            agregarFormulaLog(`${nombreDeporte.toUpperCase()} %`, esAbsoluta ? `(${valorBase} / ${total}) × 100` : `${valorBase.toFixed(3)} × 100`, pct.toFixed(1)+'%');
+            actualizarVista();
+        });
+    }
+    
+    function mostrarOpcionesBasquetAbs() {
+        const opciones = [{
+            nombre: `f_básquet = Total - (fútbol + natación + tenis)`,
+            descripcion: `Conocemos total = 60, fútbol=25, natación=?, tenis=12. Primero debemos calcular natación (f = Total × h = 60 × 0.1 = 6). Entonces f_básquet = 60 - (25+6+12) = 17`,
+            resultadoPreview: 17
+        }];
+        mostrarModal(opciones, `Calcular frecuencia absoluta de Básquet`, (opt) => {
+            let natacionCalc = total * 0.1;
+            valores.natacion_abs = natacionCalc;
+            let basquetCalc = total - (25 + natacionCalc + 12);
+            valores.basquet_abs = basquetCalc;
+            agregarFormulaLog('Básquet (f)', `Total - (Fútbol+Natación+Tenis) = 60 - (25+${natacionCalc}+12)`, basquetCalc);
+            actualizarVista();
+            // También actualizar natación si aún no estaba
+            if (valores.natacion_pct === null) {
+                valores.natacion_pct = 10;
+                agregarFormulaLog('Natación %', 'h% = 0.10 × 100', '10%');
+                actualizarVista();
+            }
+        });
+    }
+    
+    function mostrarOpcionesNatacionAbs() {
+        const opciones = [{
+            nombre: `f_natación = Total × h`,
+            descripcion: `La frecuencia relativa de natación es 0.10, entonces f = 60 × 0.10 = 6`,
+            resultadoPreview: 6
+        }];
+        mostrarModal(opciones, `Calcular frecuencia absoluta de Natación`, (opt) => {
+            let natAbs = total * 0.10;
+            valores.natacion_abs = natAbs;
+            agregarFormulaLog('Natación (f)', `Total × h = 60 × 0.10`, natAbs);
+            actualizarVista();
+            if (valores.natacion_pct === null) {
+                valores.natacion_pct = 10;
+                agregarFormulaLog('Natación %', 'h% = 0.10 × 100', '10%');
+                actualizarVista();
+            }
+        });
+    }
+    
+    function reiniciarTabla() {
+        valores = {
+            futbol_abs: 25,
+            futbol_rel: null,
+            futbol_pct: null,
+            basquet_abs: null,
+            basquet_rel: null,
+            basquet_pct: null,
+            natacion_abs: null,
+            natacion_pct: null,
+            tenis_rel: null,
+            tenis_pct: null
+        };
+        formulasLog = [];
+        for (let key in celdas) {
+            if (celdas[key]) {
+                celdas[key].innerHTML = '⬅️ Haz clic';
+                celdas[key].classList.add('empty-cell');
+                celdas[key].classList.remove('filled-cell');
+            }
+        }
+        celdas.natacion_abs.innerHTML = '⬅️ Haz clic';
+        celdas.natacion_abs.classList.add('empty-cell');
+        actualizarVista();
+        document.getElementById('respuestaBasquet').value = '';
+        document.getElementById('respuestaNoFutbol').value = '';
+        document.getElementById('feedbackBasquet').innerHTML = '';
+        document.getElementById('feedbackNoFutbol').innerHTML = '';
+        document.getElementById('mensajeValidacion').style.display = 'none';
+    }
+    
+    function validarTodo() {
+        let basquetCorrecto = valores.basquet_abs === 17;
+        let noFutbolCorrecto = false;
+        if (valores.futbol_rel !== null) {
+            let pctFutbol = valores.futbol_rel * 100;
+            let noFutbol = 100 - pctFutbol;
+            let respuestaUsuario = parseFloat(document.getElementById('respuestaNoFutbol').value);
+            noFutbolCorrecto = !isNaN(respuestaUsuario) && Math.abs(respuestaUsuario - noFutbol) < 0.1;
+            document.getElementById('feedbackNoFutbol').innerHTML = noFutbolCorrecto ? '✅ Correcto!' : `❌ El porcentaje correcto es ${noFutbol.toFixed(1)}%`;
+        }
+        let respBasq = parseInt(document.getElementById('respuestaBasquet').value);
+        let basquetOk = (respBasq === 17);
+        document.getElementById('feedbackBasquet').innerHTML = basquetOk ? '✅ Correcto!' : '❌ Básquet = 17 personas. Usá la fórmula: Total - (fútbol + natación + tenis)';
+        
+        if (basquetOk && noFutbolCorrecto && valores.basquet_abs === 17 && valores.natacion_abs === 6) {
+            document.getElementById('mensajeValidacion').style.display = 'block';
+            document.getElementById('mensajeValidacion').innerHTML = '<div class="success-message">🎉 ¡Excelente! Completaste la tabla correctamente y respondiste bien. ¡Dominás las frecuencias!</div>';
+        } else {
+            document.getElementById('mensajeValidacion').style.display = 'block';
+            document.getElementById('mensajeValidacion').innerHTML = '<div class="success-message" style="background:#fee2e2; color:#991b1b;">⚠️ Revisá la tabla: asegurate de haber aplicado las fórmulas correctas (Básquet=17, Natación=6, etc.)</div>';
+        }
+    }
+    
+    document.getElementById('reiniciarTablaBtn').addEventListener('click', reiniciarTabla);
+    document.getElementById('validarTodoBtn').addEventListener('click', validarTodo);
+    document.getElementById('closeModalBtn').addEventListener('click', cerrarModal);
+    window.onclick = (e) => { if (e.target === document.getElementById('formulaModal')) cerrarModal(); };
+    
+    configurarEventosCeldas();
+    actualizarVista();
+</script>
+</body>
+</html>

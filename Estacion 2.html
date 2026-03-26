@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Estación 2: Actividades - Inasistencias | Material para el aula</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #f0f4fa 0%, #e6edf4 100%);
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2b5e3b, #1d4a2c);
+            border-radius: 32px;
+            padding: 28px 32px;
+            margin-bottom: 28px;
+            color: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        .badge-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+        }
+
+        /* Navegación de actividades */
+        .nav-activities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+            background: white;
+            padding: 16px 24px;
+            border-radius: 60px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .nav-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #1e293b;
+        }
+        .nav-btn:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        .nav-btn.active {
+            background: #2b5e3b;
+            color: white;
+        }
+
+        /* Tarjetas de actividades */
+        .activity-card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            margin-bottom: 28px;
+            overflow: hidden;
+            display: none;
+        }
+        .activity-card.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-header {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 20px 28px;
+            border-bottom: 4px solid #2b5e3b;
+        }
+        .card-header h2 {
+            color: #1d4a2c;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .card-header .meta {
+            color: #5b6e8c;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: flex;
+            gap: 20px;
+        }
+        .card-content {
+            padding: 28px;
+        }
+
+        /* Estilos para materiales imprimibles */
+        .printable-box {
+            background: #fef9e6;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 2px dashed #f59e0b;
+        }
+        .printable-box h3 {
+            color: #b45309;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ficha {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 16px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .question-list {
+            list-style: none;
+            padding: 0;
+        }
+        .question-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            gap: 12px;
+        }
+        .question-list li::before {
+            content: "📌";
+            color: #2b5e3b;
+        }
+        .btn-print {
+            background: #2b5e3b;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 16px;
+        }
+        .btn-print:hover {
+            background: #1d4a2c;
+        }
+
+        .tarjeta-error {
+            background: #fee2e2;
+            border-left: 8px solid #ef4444;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .nav-activities {
+                border-radius: 24px;
+            }
+            .card-header h2 {
+                font-size: 1.3rem;
+            }
+        }
+
+        .btn-download {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #5b6e8c;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📅 Estación 2: Situación C – Inasistencias</h1>
+        <p>🎯 Actividades completas para trabajar la interpretación de gráficos, el error común y la lectura precisa de enunciados</p>
+        <div class="badge-group">
+            <span class="badge">📊 Gráfico de barras</span>
+            <span class="badge">🔍 Análisis de errores</span>
+            <span class="badge">💬 Discusión en equipo</span>
+            <span class="badge">✍️ Material imprimible</span>
+        </div>
+    </div>
+
+    <!-- Navegación -->
+    <div class="nav-activities">
+        <button class="nav-btn active" data-activity="act1">🎯 Actividad 1: Lectura del gráfico</button>
+        <button class="nav-btn" data-activity="act2">⚠️ Actividad 2: El error común</button>
+        <button class="nav-btn" data-activity="act3">💬 Actividad 3: Debate en equipo</button>
+        <button class="nav-btn" data-activity="act4">📝 Actividad 4: Ficha de trabajo</button>
+        <button class="nav-btn" data-activity="act5">🎲 Actividad 5: Juego manipulativo</button>
+        <button class="nav-btn" data-activity="act6">✍️ Evaluación / Ticket de salida</button>
+    </div>
+
+    <!-- Actividad 1: Lectura del gráfico -->
+    <div id="act1" class="activity-card active">
+        <div class="card-header">
+            <h2>📊 Actividad 1: Lectura e interpretación del gráfico</h2>
+            <div class="meta">⏱️ Duración: 15 minutos | 👥 Modalidad: Individual o parejas</div>
+        </div>
+        <div class="card-content">
+            <div class="printable-box">
+                <h3>📋 Consigna para los estudiantes</h3>
+                <p>Observá el siguiente gráfico de barras que muestra las inasistencias de 50 estudiantes durante el año escolar.</p>
+                
+                <div style="background: #f1f5f9; border-radius: 20px; padding: 20px; margin: 20px 0; text-align: center;">
+                    <svg width="100%" height="200" viewBox="0 0 600 200" style="max-width: 100%;">
+                        <!-- Ejes -->
+                        <line x1="40" y1="180" x2="560" y2="180" stroke="black" stroke-width="2"/>
+                        <line x1="40" y1="20" x2="40" y2="180" stroke="black" stroke-width="2"/>
+                        <!-- Barras -->
+                        <rect x="70" y="140" width="50" height="40" fill="#3b82f6" />
+                        <text x="95" y="135" text-anchor="middle" font-size="10">5</text>
+                        <rect x="150" y="112" width="50" height="68" fill="#3b82f6" />
+                        <text x="175" y="107" text-anchor="middle" font-size="10">8</text>
+                        <rect x="230" y="40" width="50" height="140" fill="#3b82f6" />
+                        <text x="255" y="35" text-anchor="middle" font-size="10">17</text>
+                        <rect x="310" y="120" width="50" height="60" fill="#3b82f6" />
+                        <text x="335" y="115" text-anchor="middle" font-size="10">7</text>
+                        <rect x="390" y="152" width="50" height="28" fill="#f59e0b" />
+                        <text x="415" y="147" text-anchor="middle" font-size="10">4</text>
+                        <rect x="470" y="92" width="50" height="88" fill="#ef4444" />
+                        <text x="495" y="87" text-anchor="middle" font-size="10">9</text>
+                        <!-- Etiquetas -->
+                        <text x="95" y="195" text-anchor="middle" font-size="9">1</text>
+                        <text x="175" y="195" text-anchor="middle" font-size="9">2</text>
+                        <text x="255" y="195" text-anchor="middle" font-size="9">3</text>
+                        <text x="335" y="195" text-anchor="middle" font-size="9">4</text>
+                        <text x="415" y="195" text-anchor="middle" font-size="9">5</text>
+                        <text x="495" y="195" text-anchor="middle" font-size="9">6+</text>
+                        <text x="300" y="210" text-anchor="middle" font-size="10">Inasistencias</text>
+                        <text x="15" y="100" text-anchor="middle" font-size="10" transform="rotate(-90,15,100)">Estudiantes</text>
+                    </svg>
+                    <p style="margin-top: 10px;"><strong>📊 Datos del gráfico:</strong> 1 inasistencia: 5 | 2: 8 | 3: 17 | 4: 7 | 5: 4 | 6 o más: 9</p>
+                </div>
+
+                <div class="ficha">
+                    <h4>✏️ Respondé en tu cuaderno:</h4>
+                    <ul class="question-list">
+                        <li>¿Cuántos estudiantes tuvieron exactamente 3 inasistencias?</li>
+                        <li>¿Cuántos estudiantes tuvieron 5 o más inasistencias?</li>
+                        <li>¿Cuál es la cantidad de estudiantes que tuvieron entre 2 y 4 inasistencias (incluyendo 2 y 4)?</li>
+                        <li>¿Qué porcentaje del total representa los estudiantes con 3 inasistencias?</li>
+                        <li><strong>Pregunta clave:</strong> ¿Cuántos estudiantes tuvieron NO MÁS DE 5 inasistencias?</li>
+                    </ul>
+                </div>
+                
+                <div class="tarjeta-error" style="background: #e6f7e6; border-left-color: #10b981;">
+                    <strong>✅ Verificación:</strong> Después de responder, compará con tu equipo. La respuesta correcta a "no más de 5" es 5 + 8 + 17 + 7 + 4 = <strong>41 estudiantes</strong>.
+                </div>
+                
+                <button class="btn-print" onclick="window.print()">🖨️ Imprimir esta actividad</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actividad 2: El error común -->
+    <div id="act2" class="activity-card">
+        <div class="card-header">
+            <h2>⚠️ Actividad 2: Detectives del error común</h2>
+            <div class="meta">⏱️ Duración: 20 minutos | 👥 Modalidad: Grupos de 3-4</div>
+        </div>
+        <div class="card-content">
+            <div class="printable-box">
+                <h3>🔍 Caso para analizar</h3>
+                <p>Un compañero respondió la pregunta "¿Cuántos estudiantes tuvieron no más de 5 inasistencias?" y dijo que eran <strong>37 estudiantes</strong>.</p>
+                <p>Su cálculo fue: 5 + 8 + 17 + 7 = 37 (sumó 1, 2, 3 y 4 inasistencias).</p>
+                
+                <div class="tarjeta-error">
+                    <strong>❓ Preguntas para el equipo:</strong>
+                    <ul style="margin-top: 12px; margin-left: 24px;">
+                        <li>¿Dónde está el error?</li>
+                        <li>¿Qué significa realmente "no más de 5"?</li>
+                        <li>¿Cuál es la diferencia entre "no más de 5" y "menos de 5"?</li>
+                        <li>¿Por qué creés que muchas personas cometen este error?</li>
+                    </ul>
+                </div>
+                
+                <div class="ficha">
+                    <h4>📖 Explicación conceptual (para leer en equipo)</h4>
+                    <p><strong>"No más de 5"</strong> significa <strong>5 o menos</strong>. En matemáticas, se escribe como <strong>x ≤ 5</strong>. Esto incluye: 1, 2, 3, 4 y 5 inasistencias.</p>
+                    <p><strong>"Menos de 5"</strong> significa <strong>x < 5</strong>. Esto incluye solo: 1, 2, 3, 4 inasistencias.</p>
+                    <p>🎯 <strong>¿Por qué es importante leer bien?</strong> Porque una sola palabra cambia completamente el resultado. En estadística, la precisión en la interpretación de los enunciados es fundamental para tomar decisiones correctas.</p>
+                </div>
+                
+                <div class="grid-2" style="margin-top: 16px;">
+                    <div style="background: #e6f7e6; padding: 16px; border-radius: 16px;">
+                        <strong>✅ Correcto:</strong> No más de 5 = 41 estudiantes
+                    </div>
+                    <div style="background: #fee2e2; padding: 16px; border-radius: 16px;">
+                        <strong>❌ Error común:</strong> Menos de 5 = 37 estudiantes
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actividad 3: Debate en equipo -->
+    <div id="act3" class="activity-card">
+        <div class="card-header">
+            <h2>💬 Actividad 3: Debate y reflexión</h2>
+            <div class="meta">⏱️ Duración: 15 minutos | 👥 Modalidad: Grupos + puesta en común</div>
+        </div>
+        <div class="card-content">
+            <div class="printable-box">
+                <h3>🗣️ Temas para debatir en equipo</h3>
+                
+                <div class="ficha">
+                    <h4>Pregunta 1: ¿Qué harías si fueras el director?</h4>
+                    <p>Si fueras el director de la escuela y vieras que 41 estudiantes tienen 5 o menos inasistencias, pero 9 estudiantes tienen 6 o más, ¿qué medidas tomarías? ¿Usarías los datos para justificar tu decisión?</p>
+                </div>
+                
+                <div class="ficha">
+                    <h4>Pregunta 2: ¿Cómo explicarías el error a un compañero?</h4>
+                    <p>Cada equipo debe preparar una <strong>explicación clara</strong> (máximo 1 minuto) para ayudar a un compañero que confundió "no más de 5" con "menos de 5". Pueden usar dibujos, ejemplos o analogías.</p>
+                </div>
+                
+                <div class="ficha">
+                    <h4>Pregunta 3: ¿Dónde más se usa esta expresión?</h4>
+                    <p>Pensá en ejemplos de la vida cotidiana donde se usen frases como "no más de", "al menos", "menos de". ¿Qué significan matemáticamente? Compartí ejemplos con tu equipo.</p>
+                </div>
+                
+                <div style="background: #f1f5f9; border-radius: 16px; padding: 16px; margin-top: 16px;">
+                    <strong>📌 Ejemplos para inspirarse:</strong><br>
+                    • "El cine tiene descuento para niños de no más de 12 años" → ¿qué edades entran?<br>
+                    • "Para votar necesitás al menos 18 años" → ¿qué edades pueden votar?<br>
+                    • "El ascensor soporta no más de 500 kg" → ¿qué pesos puede llevar?
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actividad 4: Ficha de trabajo individual -->
+    <div id="act4" class="activity-card">
+        <div class="card-header">
+            <h2>📝 Actividad 4: Ficha de trabajo práctico</h2>
+            <div class="meta">⏱️ Duración: 20 minutos | 👥 Modalidad: Individual</div>
+        </div>
+        <div class="card-content">
+            <div class="printable-box">
+                <h3>📄 Ficha del estudiante</h3>
+                
+                <div class="ficha">
+                    <h4>Ejercicio 1: Completá la tabla a partir del gráfico</h4>
+                    <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+                        <tr style="background: #e2e8f0;"><th>Inasistencias</th><th>Frecuencia absoluta</th><th>Frecuencia relativa</th><th>Porcentaje</th> </tr>
+                        <tr><td>1</td><td>5</td><td>_____</td><td>_____</td></tr>
+                        <tr><td>2</td><td>8</td><td>_____</td><td>_____</td></tr>
+                        <tr><td>3</td><td>17</td><td>_____</td><td>_____</td></tr>
+                        <tr><td>4</td><td>7</td><td>_____</td><td>_____</td></tr>
+                        <tr><td>5</td><td>4</td><td>_____</td><td>_____</td></tr>
+                        <tr><td>6 o más</td><td>9</td><td>_____</td><td>_____</td></tr>
+                        <tr style="background: #f1f5f9;"><td><strong>Total</strong></td><td><strong>50</strong></td><td><strong>1</strong></td><td><strong>100%</strong></td></tr>
+                    </table>
+                </div>
+                
+                <div class="ficha">
+                    <h4>Ejercicio 2: Respondé V o F. Justificá las falsas.</h4>
+                    <ul class="question-list">
+                        <li>El 34% de los estudiantes tuvo 3 inasistencias. (___ )</li>
+                        <li>La cantidad de estudiantes con menos de 4 inasistencias es 30. (___ )</li>
+                        <li>El 18% de los estudiantes tuvo 5 o más inasistencias. (___ )</li>
+                        <li>La frecuencia relativa de estudiantes con 2 inasistencias es 0.16. (___ )</li>
+                    </ul>
+                </div>
+                
+                <div class="ficha">
+                    <h4>Ejercicio 3: Situación similar</h4>
+                    <p>En otro curso de 40 estudiantes, las inasistencias fueron: 1 inasistencia: 8, 2: 10, 3: 12, 4: 6, 5: 2, 6 o más: 2.</p>
+                    <p>¿Cuántos estudiantes tuvieron <strong>no más de 4</strong> inasistencias? ¿Y <strong>menos de 3</strong>?</p>
+                    <p style="margin-top: 12px;"><em>Escribí los cálculos paso a paso.</em></p>
+                </div>
+                
+                <button class="btn-print" onclick="window.print()">🖨️ Imprimir ficha</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actividad 5: Juego manipulativo -->
+    <div id="act5" class="activity-card">
+        <div class="card-header">
+            <h2>🎲 Actividad 5: Juego manipulativo "La escalera de las inasistencias"</h2>
+            <div class="meta">⏱️ Duración: 20-25 minutos | 👥 Modalidad: Grupos de 4</div>
+        </div>
+        <div class="card-content">
+            <div class="printable-box">
+                <h3>🎯 Materiales necesarios</h3>
+                <p>• Tarjetas con números (1 al 6) • Fichas o tapitas • Cartulina para la escalera • Dado (opcional)</p>
+                
+                <div class="grid-2">
+                    <div>
+                        <h4>📦 Preparación:</h4>
+                        <ol style="margin-left: 20px;">
+                            <li>Dibujá una escalera con 6 escalones (1 al 6).</li>
+                            <li>En cada escalón, colocá la cantidad de estudiantes según el gráfico (5, 8, 17, 7, 4, 9).</li>
+                            <li>Prepará tarjetas con diferentes preguntas.</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <h4>🎲 Cómo jugar:</h4>
+                        <ol style="margin-left: 20px;">
+                            <li>Por turnos, cada jugador saca una tarjeta con una pregunta.</li>
+                            <li>Debe responder correctamente usando la escalera.</li>
+                            <li>Si acierta, avanza una ficha en la escalera.</li>
+                            <li>Gana quien llega primero al escalón 6.</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="ficha">
+                    <h4>📇 Tarjetas de preguntas (recortar):</h4>
+                    <div style="display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-top: 12px;">
+                        <div style="background: #f1f5f9; padding: 12px; border-radius: 12px;">¿Cuántos estudiantes tuvieron 3 inasistencias?</div>
+                        <div style="background: #f1f5f9; padding: 12px; border-radius: 12px;">¿Cuántos tuvieron 5 o más inasistencias?</div>
+                        <div style="background: #f1f5f9; padding: 12px; border-radius: 12px;">¿Qué porcentaje tuvo 4 inasistencias?</div>
+                        <div style="background: #f1f5f9; padding: 12px; border-radius: 12px;">¿Cuántos tuvieron NO MÁS DE 3 inasistencias?</div>
+                        <div style="background: #f1f5f9; padding: 12px; border-radius: 12px;">¿Cuántos tuvieron MENOS DE 4 inasistencias?</div>
+                        <div style="background: #f1f5f9; padding: 12px; border-radius: 12px;">¿Cuál es la frecuencia relativa de 2 inasistencias?</div>
+                        <div style="background: #f1f5f9; padding: 12px; border-radius: 12px;">¿Cuántos estudiantes tuvieron entre 2 y 4 inasistencias?</div>
+                        <div style="background: #f1f5f9; padding: 12px; border-radius: 12px;">¿Cuál es el error común al leer "no más de 5"?</div>
+                    </div>
+                </div>
+                
+                <div class="tarjeta-error" style="background: #e6f7e6;">
+                    <strong>🎓 Variante para más desafío:</strong> Los estudiantes deben crear sus propias tarjetas de preguntas para que otro equipo responda.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actividad 6: Ticket de salida / Evaluación -->
+    <div id="act6" class="activity-card">
+        <div class="card-header">
+            <h2>✍️ Actividad 6: Ticket de salida - ¿Qué aprendí?</h2>
+            <div class="meta">⏱️ Duración: 5-7 minutos | 👥 Modalidad: Individual</div>
+        </div>
+        <div class="card-content">
+            <div class="printable-box">
+                <h3>🎫 Ticket de salida (entregar al final de la clase)</h3>
+                
+                <div class="ficha">
+                    <p><strong>Nombre:</strong> ___________________________</p>
+                    <p><strong>Fecha:</strong> ___________________________</p>
+                </div>
+                
+                <div class="ficha">
+                    <h4>1. Respondé en una frase: ¿Qué significa "no más de 5" en matemática?</h4>
+                    <p style="border-bottom: 1px dashed #ccc; margin-top: 8px; height: 40px;"></p>
+                </div>
+                
+                <div class="ficha">
+                    <h4>2. Según el gráfico de inasistencias, ¿cuántos estudiantes tuvieron menos de 4 inasistencias?</h4>
+                    <p style="border-bottom: 1px dashed #ccc; margin-top: 8px; height: 40px;"></p>
+                </div>
+                
+                <div class="ficha">
+                    <h4>3. ¿Cuál fue el error más común que identificamos en clase? Explicálo con tus palabras.</h4>
+                    <p style="border-bottom: 1px dashed #ccc; margin-top: 8px; height: 60px;"></p>
+                </div>
+                
+                <div class="ficha">
+                    <h4>4. ¿Para qué te servirá lo que aprendiste hoy en tu vida diaria?</h4>
+                    <p style="border-bottom: 1px dashed #ccc; margin-top: 8px; height: 60px;"></p>
+                </div>
+                
+                <div class="ficha">
+                    <h4>5. Autoevaluación: ¿Cómo trabajé hoy? (marca con ✨)</h4>
+                    <p>✨ Lo entendí muy bien / 🤔 Entendí la mayoría / 📚 Necesito repasar / ❓ Tengo dudas</p>
+                </div>
+                
+                <button class="btn-print" onclick="window.print()">🖨️ Imprimir ticket de salida</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        📚 Material diseñado para la Estación 2: Situación C – Inasistencias.<br>
+        🎯 Objetivo: Desarrollar la interpretación precisa de gráficos y la comprensión de enunciados matemáticos.
+    </footer>
+</div>
+
+<script>
+    // Navegación entre actividades
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const activities = document.querySelectorAll('.activity-card');
+    
+    navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const activityId = btn.dataset.activity;
+            
+            // Actualizar botones activos
+            navBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            // Mostrar actividad correspondiente
+            activities.forEach(act => {
+                act.classList.remove('active');
+                if (act.id === activityId) {
+                    act.classList.add('active');
+                }
+            });
+        });
+    });
+    
+    // Función para imprimir (se puede mejorar)
+    window.print = function() {
+        const activeActivity = document.querySelector('.activity-card.active');
+        if (activeActivity) {
+            const printContent = activeActivity.cloneNode(true);
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Estación 2 - Actividad</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        .printable-box { margin: 0; }
+                        .nav-activities, .nav-btn, .btn-print, footer { display: none; }
+                        .activity-card { display: block; }
+                        .tarjeta-error { break-inside: avoid; }
+                        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+                        @media print {
+                            .btn-print, .nav-activities, footer { display: none; }
+                            .activity-card { display: block; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${printContent.innerHTML}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        } else {
+            window.alert('Seleccioná una actividad para imprimir');
+        }
+    };
+</script>
+</body>
+</html>
